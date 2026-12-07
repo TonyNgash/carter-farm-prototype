@@ -1,0 +1,69 @@
+
+@import "tailwindcss";
+
+/* Scan all Twig templates */
+@source "../../views";
+
+/* CARTER FARM design tokens */
+@theme {
+    --font-sans: "Inter", "Segoe UI", sans-serif;
+
+    --color-forest-950: #142F27;
+    --color-forest-900: #193B30;
+    --color-forest-800: #24513F;
+    --color-forest-700: #32664F;
+
+    --color-sage-600: #708C6B;
+    --color-sage-500: #8DA384;
+    --color-sage-300: #C5D1B9;
+    --color-sage-100: #E9EEE3;
+
+    --color-cream-50: #FAFAF6;
+    --color-cream-100: #F2F3EC;
+
+    --color-ink-950: #202A25;
+    --color-ink-800: #344139;
+    --color-ink-600: #66736A;
+
+    --color-line: #E6E9E1;
+
+    --color-gold-500: #C69A4A;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background: var(--color-cream-50);
+        color: var(--color-ink-950);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+        font: inherit;
+    }
+
+    button,
+    a {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+        outline: 2px solid var(--color-sage-600);
+        outline-offset: 3px;
+    }
+
+    ::selection {
+        background: var(--color-sage-300);
+        color: var(--color-forest-950);
+    }
+}

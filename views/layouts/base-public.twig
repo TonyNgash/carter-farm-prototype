@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#193B30">
+
+    <meta name="description"
+          content="CARTER FARM - Intelligent livestock and farm management.">
+
+    <title>{% block title %}CARTER FARM | Smart Farm Management{% endblock %}</title>
+
+    <link rel="stylesheet" href="/assets/css/app.css">
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    {% include 'components/public/navbar.twig' %}
+
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include 'components/public/footer.twig' %}
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,74 @@
+
+<section class="border-y border-line bg-white py-16 lg:py-20">
+
+    <div class="mx-auto max-w-7xl px-5 lg:px-8">
+
+        <div class="mx-auto max-w-2xl text-center">
+
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-sage-600">
+                One connected platform
+            </p>
+
+            <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-forest-950 sm:text-4xl">
+                Your entire farm.
+                <span class="text-sage-600">One clear picture.</span>
+            </h2>
+
+            <p class="mt-4 text-sm leading-7 text-ink-600">
+                From individual animal records to daily farm operations,
+                bring your information together in one organized system.
+            </p>
+
+        </div>
+
+
+        <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+            {% set metrics = [
+                {
+                    icon: '🐄',
+                    title: 'Herd Records',
+                    description: 'Know every animal, its breed, history and status.'
+                },
+                {
+                    icon: '♡',
+                    title: 'Animal Health',
+                    description: 'Keep veterinary visits, treatments and vaccinations organized.'
+                },
+                {
+                    icon: '🥛',
+                    title: 'Milk Production',
+                    description: 'Monitor daily production and individual performance.'
+                },
+                {
+                    icon: '🌱',
+                    title: 'Farm Operations',
+                    description: 'Manage feeding, inventory and farm expenditure.'
+                }
+            ] %}
+
+            {% for metric in metrics %}
+
+                <div class="rounded-xl border border-line bg-cream-50 p-5 transition hover:-translate-y-1 hover:border-sage-300 hover:shadow-lg hover:shadow-forest-950/5">
+
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-100 text-lg">
+                        {{ metric.icon }}
+                    </div>
+
+                    <h3 class="mt-5 text-sm font-bold text-forest-950">
+                        {{ metric.title }}
+                    </h3>
+
+                    <p class="mt-2 text-xs leading-6 text-ink-600">
+                        {{ metric.description }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>

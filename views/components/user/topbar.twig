@@ -1,0 +1,84 @@
+
+<header class="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
+
+    <div class="flex h-[68px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+
+        {# Mobile brand #}
+        <div class="flex items-center gap-2.5 lg:hidden">
+
+            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-forest-950 text-xs font-extrabold text-sage-300">
+                CF
+            </div>
+
+            <div>
+                <p class="text-xs font-extrabold tracking-wide text-forest-950">
+                    CARTER FARM
+                </p>
+                <p class="text-[9px] text-ink-600">
+                    Farm workspace
+                </p>
+            </div>
+
+        </div>
+
+
+        {# Desktop page context #}
+        <div class="hidden lg:block">
+            <p class="text-[10px] font-medium text-ink-600">
+                {{ farm.name|default('Your Farm') }}
+                <span class="mx-1 text-sage-600">/</span>
+                <span class="font-semibold text-forest-900">
+                    {{ page_title|default('Dashboard') }}
+                </span>
+            </p>
+        </div>
+
+        {# Account information #}
+        <div class="ml-auto flex items-center gap-3">
+
+            <div class="hidden text-right sm:block">
+                <p class="text-xs font-bold text-forest-950">
+                    {{ user.full_name|default('Farm user') }}
+                </p>
+
+                <p class="mt-0.5 text-[9px] text-ink-600">
+                    {{ user.username|default('Account') }}
+                </p>
+            </div>
+
+            <div class="flex h-9 w-9 items-center justify-center rounded-full border border-sage-200 bg-sage-50 text-xs font-bold text-forest-800">
+                {{ user.full_name|default('F')|slice(0, 1)|upper }}
+            </div>
+
+            <form method="POST" action="/logout">
+                <input
+                    type="hidden"
+                    name="_csrf_token"
+                    value="{{ csrf_token }}"
+                >
+
+                <button type="submit" class="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-[10px] font-semibold text-ink-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <path d="M16 17l5-5-5-5"/>
+                        <path d="M21 12H9"/>
+                    </svg>
+
+                    <span>Sign out</span>
+                </button>
+            </form>
+
+        </div>
+
+
+    </div>
+
+</header>

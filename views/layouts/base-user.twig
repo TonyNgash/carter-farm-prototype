@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#193B30">
+
+    <meta name="description"
+          content="CARTER FARM - Intelligent livestock and farm management.">
+
+    <title>{% block title %}CARTER FARM | Farm Workspace{% endblock %}</title>
+
+    <link rel="stylesheet" href="/assets/css/app.css">
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body class="min-h-screen bg-cream-50 font-sans text-ink-800 antialiased">
+
+    <div class="min-h-screen lg:flex">
+
+        {% include 'components/user/sidebar.twig' %}
+
+        <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+
+            {% include 'components/user/topbar.twig' %}
+
+            <main class="w-full flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+                <div class="mx-auto w-full max-w-[1600px]">
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+
+            <footer class="border-t border-line bg-white px-5 py-3">
+                <div class="mx-auto flex max-w-[1600px] flex-col justify-between gap-1 text-[10px] text-ink-600 sm:flex-row">
+                    <p>CARTER FARM <span class="mx-1 text-sage-600">/</span> Livestock Intelligence</p>
+                    <p>Farm Management Workspace</p>
+                </div>
+            </footer>
+
+        </div>
+
+    </div>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

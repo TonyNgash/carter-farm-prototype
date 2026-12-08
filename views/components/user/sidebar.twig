@@ -1,0 +1,151 @@
+
+{% set active_page = current_page|default('dashboard') %}
+
+<aside class="hidden w-60 shrink-0 flex-col border-r border-white/10 bg-forest-950 text-white lg:flex">
+
+    {# Brand #}
+    <div class="flex h-[68px] items-center gap-3 border-b border-white/10 px-5">
+
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-sage-300 text-sm font-extrabold text-forest-950">
+            CF
+        </div>
+
+        <div>
+            <p class="text-sm font-extrabold tracking-wide">CARTER FARM</p>
+            <p class="text-[9px] font-medium uppercase tracking-[0.16em] text-sage-300">
+                Farm workspace
+            </p>
+        </div>
+
+    </div>
+
+
+    {# Farm identity #}
+    <div class="mx-3 mt-4 rounded-lg border border-white/10 bg-white/5 px-3 py-3">
+
+        <p class="text-[9px] font-semibold uppercase tracking-wider text-white/40">
+            Current farm
+        </p>
+
+        <p class="mt-1 truncate text-xs font-bold text-white">
+            {{ farm.name|default('Your Farm') }}
+        </p>
+
+        <div class="mt-2 flex items-center gap-1.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-sage-400"></span>
+            <span class="text-[9px] text-sage-300">Workspace active</span>
+        </div>
+
+    </div>
+
+
+    {# Navigation #}
+    <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+
+        <div>
+            <p class="mb-2 px-2 text-[9px] font-bold uppercase tracking-[0.18em] text-white/35">
+                Workspace
+            </p>
+
+            <a href="/dashboard"
+               class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition
+               {% if active_page == 'dashboard' %}
+                   bg-sage-300 text-forest-950
+               {% else %}
+                   text-white/65 hover:bg-white/5 hover:text-white
+               {% endif %}">
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                </svg>
+
+                Dashboard
+            </a>
+
+        </div>
+
+
+        <div>
+            <p class="mb-2 px-2 text-[9px] font-bold uppercase tracking-[0.18em] text-white/35">
+                Farm operations
+            </p>
+
+            {% set nav_items = [
+                {label: 'Livestock', icon: 'cow'},
+                {label: 'Breeding', icon: 'breeding'},
+                {label: 'Health records', icon: 'health'},
+                {label: 'Milk production', icon: 'milk'},
+                {label: 'Feeding', icon: 'feeding'}
+            ] %}
+
+            {% for item in nav_items %}
+                <div class="mb-1 flex items-center justify-between rounded-lg px-3 py-2.5 text-xs text-white/40">
+                    <span class="flex items-center gap-3">
+                        <span class="flex h-4 w-4 items-center justify-center text-sage-300/70">
+                            {% if item.icon == 'cow' %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <path d="M4 10c0-2 2-4 5-4h6c3 0 5 2 5 4v5c0 2-2 3-4 3H8c-2 0-4-1-4-3v-5Z"/>
+                                    <path d="m4 10-2-2m18 2 2-2M8 18v3m8-3v3"/>
+                                </svg>
+                            {% else %}
+                                <span class="text-[11px]">•</span>
+                            {% endif %}
+                        </span>
+                        {{ item.label }}
+                    </span>
+
+                    <span class="rounded bg-white/5 px-1.5 py-0.5 text-[8px] text-white/35">
+                        Soon
+                    </span>
+                </div>
+            {% endfor %}
+
+        </div>
+
+
+        <div>
+            <p class="mb-2 px-2 text-[9px] font-bold uppercase tracking-[0.18em] text-white/35">
+                Management
+            </p>
+
+            {% for label in ['Staff & users', 'Reports', 'Farm settings'] %}
+                <div class="mb-1 flex items-center justify-between rounded-lg px-3 py-2.5 text-xs text-white/40">
+                    <span>{{ label }}</span>
+                    <span class="rounded bg-white/5 px-1.5 py-0.5 text-[8px] text-white/35">
+                        Soon
+                    </span>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    </nav>
+
+
+    {# Signed-in user #}
+    <div class="border-t border-white/10 p-4">
+
+        <div class="flex items-center gap-3">
+
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-300/15 text-xs font-bold text-sage-300">
+                {{ user.full_name|default('F')|slice(0, 1)|upper }}
+            </div>
+
+            <div class="min-w-0">
+                <p class="truncate text-xs font-semibold text-white">
+                    {{ user.full_name|default('Farm user') }}
+                </p>
+
+                <p class="mt-0.5 text-[9px] text-white/40">
+                    Farm administrator
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</aside>

@@ -15,20 +15,25 @@ $databaseConfig = require $projectRoot . '/config/database.php';
 
 try {
     $database = new Database($databaseConfig);
-
     $pdo = $database->getConnection();
 
-    // Verify the database is responding.
     $pdo->query('SELECT 1');
 
-    // Verify foreign key enforcement.
+    $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+
+    if ($driver !== 'mysql') {
+        throw new RuntimeException(
+            'CARTER FARM requires the MySQL database driver.'
+        );
+    }
+
     $foreignKeys = (int) $pdo
-        ->query('PRAGMA foreign_keys')
+        ->query('SELECT @@FOREIGN_KEY_CHECKS')
         ->fetchColumn();
 
     if ($foreignKeys !== 1) {
         throw new RuntimeException(
-            'SQLite foreign key enforcement is disabled.'
+            'MySQL foreign key checks are disabled.'
         );
     }
 
@@ -40,27 +45,28 @@ try {
     $applied = $runner->migrate();
 
     echo PHP_EOL;
-    echo "CARTER FARM DATABASE" . PHP_EOL;
-    echo "--------------------" . PHP_EOL;
-
-    echo "Database connection: OK" . PHP_EOL;
-    echo "Foreign keys: ENABLED" . PHP_EOL;
+    echo "CARTER FARM DATABASE MIGRATIONS\n";
+    echo "--------------------------------\n";
+    echo "Database connection: OK\n";
+    echo "Database driver: MySQL\n";
+    echo "Foreign key checks: ENABLED\n";
 
     if (count($applied) > 0) {
         foreach ($applied as $migration) {
-            echo "Applied: {$migration}" . PHP_EOL;
+            echo "Applied: {$migration}\n";
         }
     } else {
-        echo "No pending migrations." . PHP_EOL;
+        echo "No pending migrations.\n";
     }
 
-    echo PHP_EOL;
-    echo "Migration process completed successfully." . PHP_EOL;
+    echo "\nMigration process completed successfully.\n";
 
 } catch (Throwable $exception) {
     fwrite(
         STDERR,
-        PHP_EOL . "DATABASE ERROR: " . $exception->getMessage() . PHP_EOL
+        "\nDATABASE ERROR: "
+        . $exception->getMessage()
+        . "\n"
     );
 
     exit(1);

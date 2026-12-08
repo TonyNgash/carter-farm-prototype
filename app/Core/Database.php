@@ -13,69 +13,82 @@ final class Database
 
     public function __construct(array $config)
     {
-        if ($config['connection'] !== 'sqlite') {
+        if (($config['connection'] ?? '') !== 'mysql') {
             throw new RuntimeException(
-                'Unsupported database connection: ' .
-                $config['connection']
+                'Unsupported database connection.'
             );
         }
 
-        $database = $config['database'];
+        $required = [
+            'host',
+            'database',
+            'username',
+            'password',
+        ];
 
-        // Allow SQLite in-memory databases.
-        if ($database !== ':memory:') {
-            $isAbsolute =
-                str_starts_with($database, '/') ||
-                str_starts_with($database, '\\') ||
-                preg_match('/^[A-Za-z]:[\/\\\\]/', $database) === 1;
-
-            if (!$isAbsolute) {
-                $database = $config['root']
-                    . DIRECTORY_SEPARATOR
-                    . str_replace(
-                        ['/', '\\'],
-                        DIRECTORY_SEPARATOR,
-                        $database
-                    );
-            }
-
-            $directory = dirname($database);
-
-            if (!is_dir($directory)) {
-                if (!mkdir($directory, 0775, true) && !is_dir($directory)) {
-                    throw new RuntimeException(
-                        'Unable to create database directory: ' . $directory
-                    );
-                }
+        foreach ($required as $key) {
+            if (!isset($config[$key]) || $config[$key] === '') {
+                throw new RuntimeException(
+                    "Missing database configuration: {$key}"
+                );
             }
         }
 
-        $dsn = 'sqlite:' . $database;
+        $host = $config['host'];
+        $port = $config['port'] ?? 3306;
+        $database = $config['database'];
+        $charset = $config['charset'] ?? 'utf8mb4';
+
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $database)) {
+            throw new RuntimeException(
+                'Invalid database name.'
+            );
+        }
+
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $charset)) {
+            throw new RuntimeException(
+                'Invalid database charset.'
+            );
+        }
+
+        $dsn = sprintf(
+            'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+            $host,
+            $port,
+            $database,
+            $charset
+        );
 
         try {
             $this->connection = new PDO(
                 $dsn,
-                null,
-                null,
+                $config['username'],
+                $config['password'],
                 [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+
                     PDO::ATTR_EMULATE_PREPARES => false,
+
+                    PDO::ATTR_STRINGIFY_FETCHES => false,
+
+                    PDO::ATTR_PERSISTENT => false,
                 ]
             );
 
-            // Enforce foreign key relationships.
-            $this->connection->exec('PRAGMA foreign_keys = ON');
+            // Confirm that the database connection is responsive.
+            $this->connection->query('SELECT 1');
 
-            // Wait briefly if another operation holds a database lock.
-            $this->connection->exec('PRAGMA busy_timeout = 5000');
-
-            // Improve concurrent read/write behaviour.
-            $this->connection->exec('PRAGMA journal_mode = WAL');
+            // Ensure the connection uses UTC internally.
+            $this->connection->exec(
+                "SET time_zone = '+00:00'"
+            );
 
         } catch (PDOException $exception) {
             throw new RuntimeException(
-                'Database connection failed: ' . $exception->getMessage(),
+                'MySQL database connection failed: '
+                . $exception->getMessage(),
                 0,
                 $exception
             );

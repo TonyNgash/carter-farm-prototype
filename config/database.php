@@ -2,10 +2,19 @@
 declare(strict_types=1);
 
 return [
-    'connection' => $_ENV['DB_CONNECTION'] ?? 'sqlite',
+    'connection' => $_ENV['DB_CONNECTION'] ?? 'mysql',
 
-    'database' => $_ENV['DB_DATABASE']
-        ?? 'storage/database/carter_farm.sqlite',
+    'host' => $_ENV['DB_HOST'] ?? '127.0.0.1',
+
+    'port' => (int) ($_ENV['DB_PORT'] ?? 3306),
+
+    'database' => $_ENV['DB_DATABASE'] ?? '',
+
+    'username' => $_ENV['DB_USERNAME'] ?? '',
+
+    'password' => $_ENV['DB_PASSWORD'] ?? '',
+
+    'charset' => $_ENV['DB_CHARSET'] ?? 'utf8mb4',
 
     'root' => dirname(__DIR__),
 ];

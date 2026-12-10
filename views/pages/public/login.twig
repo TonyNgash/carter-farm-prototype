@@ -67,6 +67,37 @@
                     Enter your credentials to access your farm.
                 </p>
 
+                {% if success_message is defined and success_message %}
+                    <div class="mt-6 flex items-start gap-3 rounded-xl border border-sage-200 bg-sage-50 px-4 py-4">
+
+                        <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage-100 text-sage-700">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                width="17"
+                                height="17"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M20 6 9 17l-5-5"/>
+                            </svg>
+                        </div>
+
+                        <div>
+                            <p class="text-sm font-bold text-forest-900">
+                                Registration successful
+                            </p>
+
+                            <p class="mt-1 text-xs leading-6 text-forest-800">
+                                {{ success_message }}
+                            </p>
+                        </div>
+
+                    </div>
+                {% endif %}
+
+
             </div>
 
 

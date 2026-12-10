@@ -1,0 +1,51 @@
+
+{% extends 'layouts/base-public.twig' %}
+
+{% block title %}Access Denied | CARTER FARM{% endblock %}
+
+{% block content %}
+<section class="flex min-h-[70vh] items-center justify-center px-5 py-16">
+    <div class="w-full max-w-lg text-center">
+
+        <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 text-red-700">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="36"
+                 height="36"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.6"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 8v4"/>
+                <path d="M12 16h.01"/>
+            </svg>
+        </div>
+
+        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-sage-700">
+            Error 403
+        </p>
+
+        <h1 class="mb-4 text-3xl font-bold tracking-tight text-ink-800 sm:text-4xl">
+            Access restricted
+        </h1>
+
+        <p class="mx-auto mb-8 max-w-md text-sm leading-7 text-ink-600">
+            Your account does not currently have permission to access this
+            section. If you believe this is a mistake, please contact your
+            farm administrator.
+        </p>
+
+        <a href="/"
+           class="inline-flex items-center justify-center rounded-xl bg-forest-800 px-6 py-3 text-sm font-semibold text-white transition hover:bg-forest-700">
+            Return to homepage
+        </a>
+
+        <p class="mt-8 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-500">
+            CARTER FARM / Farm Management
+        </p>
+
+    </div>
+</section>
+{% endblock %}

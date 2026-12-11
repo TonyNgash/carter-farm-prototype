@@ -55,6 +55,12 @@ try {
         'permissions',
         'role_permissions',
         'user_roles',
+        'animal_tag_sequences',
+        'animals',
+        'animal_identifiers',
+        'animal_events',
+        'animal_photos',
+        'animal_milk_restrictions',
     ];
 
     $tableStatement = $pdo->prepare("
@@ -150,6 +156,33 @@ try {
             'migration_name',
             'applied_at',
         ],
+        'animal_tag_sequences' => [
+            'farm_id', 'prefix', 'next_number', 'padding_length',
+        ],
+        'animals' => [
+            'id', 'farm_id', 'species_code', 'tag', 'tag_normalized',
+            'sex', 'breed', 'date_of_birth', 'lactation_status',
+            'lifecycle_status', 'mother_animal_id', 'father_animal_id',
+            'profile_photo_id',
+        ],
+        'animal_identifiers' => [
+            'id', 'farm_id', 'animal_id', 'identifier_type',
+            'identifier_value', 'identifier_normalized', 'is_current',
+        ],
+        'animal_events' => [
+            'id', 'farm_id', 'animal_id', 'event_type', 'event_date',
+            'details', 'created_by_user_id',
+        ],
+        'animal_photos' => [
+            'id', 'farm_id', 'animal_id', 'storage_path', 'mime_type',
+            'file_size_bytes', 'captured_at', 'uploaded_at',
+            'uploaded_by_user_id',
+        ],
+        'animal_milk_restrictions' => [
+            'id', 'farm_id', 'animal_id', 'restriction_code',
+            'milk_handling', 'status', 'started_at', 'ended_at',
+            'source_event_id', 'started_by_user_id', 'ended_by_user_id',
+        ],
     ];
 
     $columnStatement = $pdo->prepare("
@@ -198,6 +231,23 @@ try {
         ],
         'schema_migrations' => [
             'uq_schema_migrations_name' => ['migration_name'],
+        ],
+        'animals' => [
+            'uq_animals_id_farm' => ['id', 'farm_id'],
+            'uq_animals_farm_tag' => ['farm_id', 'tag_normalized'],
+        ],
+        'animal_identifiers' => [
+            'uq_animal_identifiers_farm_value' => ['farm_id', 'identifier_normalized'],
+            'uq_animal_identifiers_id_animal_farm' => ['id', 'animal_id', 'farm_id'],
+        ],
+        'animal_events' => [
+            'uq_animal_events_id_animal_farm' => ['id', 'animal_id', 'farm_id'],
+        ],
+        'animal_photos' => [
+            'uq_animal_photos_id_animal_farm' => ['id', 'animal_id', 'farm_id'],
+        ],
+        'animal_milk_restrictions' => [
+            'uq_animal_milk_restrictions_id_animal_farm' => ['id', 'animal_id', 'farm_id'],
         ],
     ];
 
@@ -281,6 +331,51 @@ try {
                 'farm_id' => 'farm_id',
             ],
         ],
+        'fk_animal_tag_sequences_farm' => [
+            'table' => 'animal_tag_sequences',
+            'references' => 'farms',
+            'columns' => ['farm_id' => 'id'],
+        ],
+        'fk_animals_farm' => [
+            'table' => 'animals',
+            'references' => 'farms',
+            'columns' => ['farm_id' => 'id'],
+        ],
+        'fk_animals_mother' => [
+            'table' => 'animals',
+            'references' => 'animals',
+            'columns' => ['mother_animal_id' => 'id', 'farm_id' => 'farm_id'],
+        ],
+        'fk_animals_father' => [
+            'table' => 'animals',
+            'references' => 'animals',
+            'columns' => ['father_animal_id' => 'id', 'farm_id' => 'farm_id'],
+        ],
+        'fk_animal_identifiers_animal' => [
+            'table' => 'animal_identifiers',
+            'references' => 'animals',
+            'columns' => ['animal_id' => 'id', 'farm_id' => 'farm_id'],
+        ],
+        'fk_animal_events_animal' => [
+            'table' => 'animal_events',
+            'references' => 'animals',
+            'columns' => ['animal_id' => 'id', 'farm_id' => 'farm_id'],
+        ],
+        'fk_animal_photos_animal' => [
+            'table' => 'animal_photos',
+            'references' => 'animals',
+            'columns' => ['animal_id' => 'id', 'farm_id' => 'farm_id'],
+        ],
+        'fk_animal_milk_restrictions_animal' => [
+            'table' => 'animal_milk_restrictions',
+            'references' => 'animals',
+            'columns' => ['animal_id' => 'id', 'farm_id' => 'farm_id'],
+        ],
+        'fk_animal_milk_restrictions_event' => [
+            'table' => 'animal_milk_restrictions',
+            'references' => 'animal_events',
+            'columns' => ['source_event_id' => 'id', 'animal_id' => 'animal_id', 'farm_id' => 'farm_id'],
+        ],
     ];
 
     $foreignKeyStatement = $pdo->prepare("
@@ -349,6 +444,15 @@ try {
         'farm.settings.update',
         'reports.view',
         'reports.export',
+        'livestock.view',
+        'livestock.create',
+        'livestock.update',
+        'livestock.manage_lifecycle',
+        'livestock.archive',
+        'milk.view',
+        'milk.create',
+        'milk.update',
+        'milk.void',
     ];
 
     $permissionStatement = $pdo->query("
@@ -363,7 +467,7 @@ try {
     sort($actualPermissions);
 
     $check(
-        'All 13 core permissions are seeded',
+        'All 22 core and launch permissions are seeded',
         $actualPermissions === $expectedPermissions
     );
 

@@ -172,7 +172,7 @@ try {
     );
 
     /*
-     * Test 5: Administrator has all 13 permissions.
+     * Test 5: Administrator has all 22 permissions.
      */
     $statement = $pdo->prepare("
         SELECT COUNT(*)
@@ -189,12 +189,12 @@ try {
     $adminPermissionCount = (int) $statement->fetchColumn();
 
     $test(
-        'Administrator role has all 13 permissions',
-        $adminPermissionCount === 13
+        'Administrator role has all 22 permissions',
+        $adminPermissionCount === 22
     );
 
     /*
-     * Test 6: Staff has only dashboard.view.
+     * Test 6: Staff has the agreed launch permissions.
      */
     $statement = $pdo->prepare("
         SELECT p.code
@@ -202,6 +202,7 @@ try {
         INNER JOIN permissions p ON p.id = rp.permission_id
         WHERE rp.farm_id = :farm_id
           AND rp.role_id = :role_id
+        ORDER BY p.code
     ");
 
     $statement->execute([
@@ -212,8 +213,13 @@ try {
     $staffPermissions = $statement->fetchAll(PDO::FETCH_COLUMN);
 
     $test(
-        'Staff role has only dashboard.view',
-        $staffPermissions === ['dashboard.view']
+        'Staff role has dashboard, livestock view and milk recording permissions',
+        $staffPermissions === [
+            'dashboard.view',
+            'livestock.view',
+            'milk.create',
+            'milk.view',
+        ]
     );
 
     /*

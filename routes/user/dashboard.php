@@ -22,7 +22,7 @@ return function ($app): void {
     $authorization = new AuthorizationService($pdo);
 
     // Dashboard page.
-    $app->get('/dashboard', function ($request, $response) use ($pdo) {
+    $app->get('/dashboard', function ($request, $response) use ($pdo, $authorization) {
 
         $auth = $_SESSION['auth'];
 
@@ -93,6 +93,13 @@ return function ($app): void {
                 ->withStatus(303);
         }
 
+        // Determine whether the authenticated user can register livestock.
+        $canRegisterLivestock = $authorization->hasPermission(
+            (int) $userId,
+            (int) $farmId,
+            'livestock.create'
+        );
+
         // Count active staff assigned to the farm_staff role.
         $staffStatement = $pdo->prepare('
             SELECT COUNT(DISTINCT u.id)
@@ -136,6 +143,7 @@ return function ($app): void {
                 'current_page' => 'dashboard',
                 'page_title' => 'Dashboard',
                 'csrf_token' => $csrf->getToken(),
+                'can_register_livestock' => $canRegisterLivestock,
             ]
         );
 

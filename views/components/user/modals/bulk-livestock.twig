@@ -1,0 +1,186 @@
+
+<div
+    id="bulk-livestock-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
+    data-bulk-livestock-modal
+    aria-hidden="true"
+>
+    <div
+        class="my-auto w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl border border-stone-200 bg-white shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-livestock-title"
+        aria-describedby="bulk-livestock-description"
+    >
+        <div class="flex items-start justify-between border-b border-stone-100 px-6 py-5">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                    Livestock management
+                </p>
+
+                <h2
+                    id="bulk-livestock-title"
+                    class="mt-1 text-xl font-semibold text-slate-900"
+                >
+                    Register cattle
+                </h2>
+
+                <p
+                    id="bulk-livestock-description"
+                    class="mt-1 text-sm text-slate-500"
+                >
+                    Add multiple cattle and automatically generate their farm tags.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                data-close-bulk-livestock
+                class="rounded-lg p-2 text-slate-400 transition hover:bg-stone-100 hover:text-slate-700"
+                aria-label="Close registration modal"
+            >
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+
+        <form data-bulk-livestock-form class="space-y-5 px-6 py-6">
+            <input
+                type="hidden"
+                name="_csrf_token"
+                value="{{ csrf_token }}"
+            >
+
+            <div
+                data-form-message
+                class="hidden rounded-xl px-4 py-3 text-sm"
+                role="alert"
+                aria-live="polite"
+            ></div>
+
+            <div>
+                <label for="livestock-quantity" class="mb-1.5 block text-sm font-medium text-slate-700">
+                    Number of cattle <span class="text-red-600">*</span>
+                </label>
+
+                <input
+                    id="livestock-quantity"
+                    name="quantity"
+                    type="number"
+                    min="1"
+                    max="500"
+                    step="1"
+                    required
+                    placeholder="e.g. 88"
+                    class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15"
+                    data-field="quantity"
+                >
+
+                <p data-error="quantity" class="mt-1 hidden text-xs text-red-600"></p>
+                <p class="mt-1.5 text-xs text-slate-500">
+                    You can register between 1 and 500 cattle at a time.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="livestock-sex" class="mb-1.5 block text-sm font-medium text-slate-700">
+                        Sex
+                    </label>
+
+                    <select
+                        id="livestock-sex"
+                        name="sex"
+                        class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15"
+                        data-field="sex"
+                    >
+                        <option value="unknown">Not specified</option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                    </select>
+
+                    <p data-error="sex" class="mt-1 hidden text-xs text-red-600"></p>
+                </div>
+
+                <div>
+                    <label for="livestock-breed" class="mb-1.5 block text-sm font-medium text-slate-700">
+                        Breed
+                    </label>
+
+                    <input
+                        id="livestock-breed"
+                        name="breed"
+                        type="text"
+                        maxlength="100"
+                        placeholder="e.g. Friesian"
+                        class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15"
+                        data-field="breed"
+                    >
+
+                    <p data-error="breed" class="mt-1 hidden text-xs text-red-600"></p>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
+                <div class="flex items-center justify-between gap-3">
+                    <label for="livestock-prefix" class="block text-sm font-medium text-slate-800">
+                        Farm tag prefix
+                    </label>
+
+                    <span class="text-xs font-medium text-emerald-800">
+                        Editable
+                    </span>
+                </div>
+
+                <input
+                    id="livestock-prefix"
+                    name="prefix"
+                    type="text"
+                    maxlength="12"
+                    required
+                    placeholder="Loading..."
+                    autocomplete="off"
+                    class="mt-2 w-full rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold uppercase tracking-wider text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15"
+                    data-field="prefix"
+                >
+
+                <p data-error="prefix" class="mt-1 hidden text-xs text-red-600"></p>
+
+                <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                    The prefix identifies your farm's cattle tags. Changing it will not reset the numbering sequence.
+                </p>
+
+                <div class="mt-3 flex items-center justify-between border-t border-emerald-100 pt-3 text-xs">
+                    <span class="text-slate-500">Next available tag</span>
+                    <span class="font-semibold text-emerald-900" data-next-tag>
+                        Loading...
+                    </span>
+                </div>
+            </div>
+
+            <div data-registration-success class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                <p class="text-sm font-semibold text-emerald-900">
+                    Registration completed
+                </p>
+                <p class="mt-1 text-sm text-emerald-800" data-success-details></p>
+            </div>
+
+            <div class="flex flex-col-reverse gap-3 border-t border-stone-100 pt-5 sm:flex-row sm:justify-end">
+                <button
+                    type="button"
+                    data-close-bulk-livestock
+                    class="rounded-xl border border-stone-300 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-stone-50"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    data-submit-bulk-livestock
+                    class="rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    Register cattle
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

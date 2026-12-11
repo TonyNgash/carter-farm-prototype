@@ -144,7 +144,12 @@ final class RegistrationService
             $this->assignPermissions(
                 $farmId,
                 $staffRoleId,
-                ['dashboard.view']
+                [
+                    'dashboard.view',
+                    'livestock.view',
+                    'milk.view',
+                    'milk.create',
+                ]
             );
 
             /*
@@ -454,6 +459,15 @@ final class RegistrationService
             'farm.settings.update',
             'reports.view',
             'reports.export',
+            'livestock.view',
+            'livestock.create',
+            'livestock.update',
+            'livestock.manage_lifecycle',
+            'livestock.archive',
+            'milk.view',
+            'milk.create',
+            'milk.update',
+            'milk.void',
         ];
     }
 

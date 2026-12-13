@@ -1,0 +1,471 @@
+
+{% extends 'layouts/base-user.twig' %}
+
+{% block title %}Livestock Registry | CARTER FARM{% endblock %}
+
+{% block content %}
+
+<div class="space-y-5">
+
+    {# Page heading #}
+    <section class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-sage-600">
+                Farm operations
+            </p>
+
+            <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-forest-950">
+                Livestock registry
+            </h1>
+
+            <p class="mt-1 text-xs text-ink-600">
+                View and search the cattle registered on {{ farm.name|default('your farm') }}.
+            </p>
+        </div>
+
+        {% if can_register_livestock %}
+            <button
+                type="button"
+                data-open-bulk-livestock
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-forest-950 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-forest-800 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:ring-offset-2"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Register cattle
+            </button>
+        {% endif %}
+    </section>
+
+
+    {# Registry summary #}
+    <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+
+        <div class="rounded-xl border border-line bg-white p-4">
+            <p class="text-[10px] font-semibold text-ink-600">
+                Total cattle
+            </p>
+            <p class="mt-2 text-2xl font-extrabold tracking-tight text-forest-950">
+                {{ summary.total }}
+            </p>
+            <p class="mt-1 text-[10px] text-ink-600">
+                Registered records
+            </p>
+        </div>
+
+        <div class="rounded-xl border border-line bg-white p-4">
+            <p class="text-[10px] font-semibold text-ink-600">
+                Active cattle
+            </p>
+            <p class="mt-2 text-2xl font-extrabold tracking-tight text-forest-950">
+                {{ summary.active }}
+            </p>
+            <p class="mt-1 text-[10px] text-ink-600">
+                Currently active
+            </p>
+        </div>
+
+        <div class="rounded-xl border border-line bg-white p-4">
+            <p class="text-[10px] font-semibold text-ink-600">
+                Female cattle
+            </p>
+            <p class="mt-2 text-2xl font-extrabold tracking-tight text-forest-950">
+                {{ summary.female }}
+            </p>
+            <p class="mt-1 text-[10px] text-ink-600">
+                Registered females
+            </p>
+        </div>
+
+        <div class="rounded-xl border border-line bg-white p-4">
+            <p class="text-[10px] font-semibold text-ink-600">
+                Male cattle
+            </p>
+            <p class="mt-2 text-2xl font-extrabold tracking-tight text-forest-950">
+                {{ summary.male }}
+            </p>
+            <p class="mt-1 text-[10px] text-ink-600">
+                Registered males
+            </p>
+        </div>
+
+    </section>
+
+
+    {# Registry table and filters #}
+    <section class="overflow-hidden rounded-xl border border-line bg-white">
+
+        <div class="border-b border-line p-4 sm:p-5">
+            <div class="mb-4">
+                <h2 class="text-sm font-bold text-forest-950">
+                    All cattle
+                </h2>
+                <p class="mt-1 text-[10px] text-ink-600">
+                    Search and filter your farm's livestock records.
+                </p>
+            </div>
+
+            <form method="GET" action="/livestock"
+                  class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+
+                <div class="xl:col-span-2">
+                    <label for="livestock-search"
+                           class="mb-1.5 block text-[10px] font-semibold text-ink-700">
+                        Search cattle
+                    </label>
+
+                    <input
+                        id="livestock-search"
+                        type="search"
+                        name="q"
+                        value="{{ filters.search }}"
+                        placeholder="Search tag, name or breed..."
+                        maxlength="100"
+                        class="w-full rounded-lg border border-line bg-cream-50 px-3 py-2.5 text-xs text-ink-800 outline-none transition placeholder:text-ink-600/60 focus:border-sage-500 focus:ring-2 focus:ring-sage-100"
+                    >
+                </div>
+
+                <div>
+                    <label for="livestock-sex"
+                           class="mb-1.5 block text-[10px] font-semibold text-ink-700">
+                        Sex
+                    </label>
+
+                    <select
+                        id="livestock-sex"
+                        name="sex"
+                        class="w-full rounded-lg border border-line bg-cream-50 px-3 py-2.5 text-xs text-ink-800 outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-100"
+                    >
+                        <option value="" {% if filters.sex == '' %}selected{% endif %}>
+                            All sexes
+                        </option>
+                        <option value="female" {% if filters.sex == 'female' %}selected{% endif %}>
+                            Female
+                        </option>
+                        <option value="male" {% if filters.sex == 'male' %}selected{% endif %}>
+                            Male
+                        </option>
+                        <option value="unknown" {% if filters.sex == 'unknown' %}selected{% endif %}>
+                            Unknown
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="livestock-status"
+                           class="mb-1.5 block text-[10px] font-semibold text-ink-700">
+                        Lifecycle status
+                    </label>
+
+                    <select
+                        id="livestock-status"
+                        name="status"
+                        class="w-full rounded-lg border border-line bg-cream-50 px-3 py-2.5 text-xs text-ink-800 outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-100"
+                    >
+                        <option value="" {% if filters.status == '' %}selected{% endif %}>
+                            All statuses
+                        </option>
+
+                        {% for status in statuses %}
+                            <option
+                                value="{{ status }}"
+                                {% if filters.status == status %}selected{% endif %}
+                            >
+                                {{ status|replace({'_': ' '})|title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="livestock-lactation"
+                           class="mb-1.5 block text-[10px] font-semibold text-ink-700">
+                        Lactation status
+                    </label>
+
+                    <select
+                        id="livestock-lactation"
+                        name="lactation"
+                        class="w-full rounded-lg border border-line bg-cream-50 px-3 py-2.5 text-xs text-ink-800 outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-100"
+                    >
+                        <option value="" {% if filters.lactation_status == '' %}selected{% endif %}>All lactation statuses</option>
+                        <option value="unknown" {% if filters.lactation_status == 'unknown' %}selected{% endif %}>Unknown</option>
+                        <option value="in_milk" {% if filters.lactation_status == 'in_milk' %}selected{% endif %}>In milk</option>
+                        <option value="dry" {% if filters.lactation_status == 'dry' %}selected{% endif %}>Dry</option>
+                        <option value="not_lactating" {% if filters.lactation_status == 'not_lactating' %}selected{% endif %}>Not lactating</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-4">
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-forest-950 px-4 py-2.5 text-[10px] font-bold text-white transition hover:bg-forest-800"
+                    >
+                        Apply filters
+                    </button>
+
+                    <a
+                        href="/livestock"
+                        class="rounded-lg border border-line bg-white px-4 py-2.5 text-[10px] font-semibold text-ink-700 transition hover:bg-cream-50"
+                    >
+                        Clear filters
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+
+        {# Results count #}
+        <div class="flex flex-col justify-between gap-1 border-b border-line bg-cream-50/70 px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+            <p class="text-[10px] text-ink-600">
+                Showing
+                <span class="font-bold text-forest-950">{{ pagination.from }}</span>
+                –
+                <span class="font-bold text-forest-950">{{ pagination.to }}</span>
+                of
+                <span class="font-bold text-forest-950">{{ pagination.total }}</span>
+                cattle
+            </p>
+
+            <p class="text-[10px] text-ink-600">
+                Page {{ pagination.page }} of {{ pagination.total_pages }}
+            </p>
+        </div>
+
+
+        {% if can_update_livestock and animals|length > 0 %}
+            <div data-livestock-bulk-toolbar class="hidden items-center justify-between gap-3 border-b border-line bg-sage-50 px-4 py-3 sm:px-5">
+                <p class="text-[10px] font-semibold text-forest-950">
+                    <span data-selected-livestock-count>0</span> cattle selected
+                </p>
+                <button type="button" data-open-lactation-modal class="rounded-lg bg-forest-950 px-3 py-2 text-[10px] font-bold text-white transition hover:bg-forest-800">
+                    Update lactation status
+                </button>
+            </div>
+        {% endif %}
+
+        {# Cattle table #}
+        {% if animals|length > 0 %}
+
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[900px] text-left">
+                    <thead>
+                        <tr class="border-b border-line bg-white">
+                            {% if can_update_livestock %}
+                                <th class="w-12 px-4 py-3">
+                                    <input type="checkbox" data-select-all-livestock aria-label="Select all cattle on this page" class="h-4 w-4 rounded border-line text-forest-900 focus:ring-sage-500">
+                                </th>
+                            {% endif %}
+                            <th class="px-5 py-3 text-[9px] font-bold uppercase tracking-wider text-ink-600">
+                                Animal
+                            </th>
+                            <th class="px-4 py-3 text-[9px] font-bold uppercase tracking-wider text-ink-600">
+                                Sex
+                            </th>
+                            <th class="px-4 py-3 text-[9px] font-bold uppercase tracking-wider text-ink-600">
+                                Breed
+                            </th>
+                            <th class="px-4 py-3 text-[9px] font-bold uppercase tracking-wider text-ink-600">
+                                Date of birth
+                            </th>
+                            <th class="px-4 py-3 text-[9px] font-bold uppercase tracking-wider text-ink-600">
+                                Lifecycle
+                            </th>
+                            <th class="px-4 py-3 text-[9px] font-bold uppercase tracking-wider text-ink-600">
+                                Lactation
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-line">
+
+                        {% for animal in animals %}
+                            <tr class="transition hover:bg-cream-50/70">
+
+                                {% if can_update_livestock %}
+                                    <td class="px-4 py-3.5">
+                                        <input
+                                            type="checkbox"
+                                            data-livestock-row
+                                            value="{{ animal.id }}"
+                                            data-animal-tag="{{ animal.tag|e('html_attr') }}"
+                                            {% if animal.sex != 'female' or animal.lifecycle_status != 'active' %}disabled{% endif %}
+                                            aria-label="Select {{ animal.tag }}"
+                                            class="h-4 w-4 rounded border-line text-forest-900 focus:ring-sage-500 disabled:opacity-30"
+                                        >
+                                    </td>
+                                {% endif %}
+
+                                <td class="px-5 py-3.5">
+                                    <p class="text-xs font-bold text-forest-950">
+                                        {{ animal.tag }}
+                                    </p>
+
+                                    <p class="mt-0.5 text-[10px] text-ink-600">
+                                        {{ animal.name|default('No name assigned') }}
+                                    </p>
+                                </td>
+
+                                <td class="px-4 py-3.5">
+                                    {% if animal.sex == 'female' %}
+                                        <span class="rounded-md bg-pink-50 px-2 py-1 text-[9px] font-semibold text-pink-700">
+                                            Female
+                                        </span>
+                                    {% elseif animal.sex == 'male' %}
+                                        <span class="rounded-md bg-sky-50 px-2 py-1 text-[9px] font-semibold text-sky-700">
+                                            Male
+                                        </span>
+                                    {% else %}
+                                        <span class="rounded-md bg-stone-100 px-2 py-1 text-[9px] font-semibold text-stone-600">
+                                            Unknown
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="px-4 py-3.5 text-[11px] text-ink-700">
+                                    {{ animal.breed|default('—') }}
+                                </td>
+
+                                <td class="px-4 py-3.5 text-[11px] text-ink-700">
+                                    {% if animal.date_of_birth %}
+                                        {{ animal.date_of_birth|date('d M Y') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td class="px-4 py-3.5">
+                                    {% if animal.lifecycle_status == 'active' %}
+                                        <span class="inline-flex items-center gap-1.5 rounded-md bg-sage-50 px-2 py-1 text-[9px] font-semibold text-sage-800">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-sage-600"></span>
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="rounded-md bg-stone-100 px-2 py-1 text-[9px] font-semibold text-stone-700">
+                                            {{ animal.lifecycle_status|replace({'_': ' '})|title }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="px-4 py-3.5">
+                                    {% set lactation_labels = {
+                                        'unknown': 'Unknown',
+                                        'in_milk': 'In milk',
+                                        'dry': 'Dry',
+                                        'not_lactating': 'Not lactating'
+                                    } %}
+                                    <span class="rounded-md bg-cream-50 px-2 py-1 text-[9px] font-semibold text-ink-700">
+                                        {{ lactation_labels[animal.lactation_status]|default(animal.lactation_status|replace({'_': ' '})|title) }}
+                                    </span>
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="flex min-h-64 flex-col items-center justify-center px-5 py-10 text-center">
+
+                <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sage-50 text-sage-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 10c0-2 2-4 5-4h6c3 0 5 2 5 4v5c0 2-2 3-4 3H8c-2 0-4-1-4-3v-5Z"/>
+                        <path d="m4 10-2-2m18 2 2-2M8 18v3m8-3v3"/>
+                    </svg>
+                </div>
+
+                {% if filters.search != '' or filters.sex != '' or filters.status != '' or filters.lactation_status != '' %}
+                    <h3 class="text-xs font-bold text-forest-950">
+                        No matching cattle found
+                    </h3>
+
+                    <p class="mt-1 max-w-sm text-[10px] leading-5 text-ink-600">
+                        Try changing your search term or filters.
+                    </p>
+
+                    <a href="/livestock"
+                       class="mt-4 text-[10px] font-bold text-sage-700 hover:text-forest-950">
+                        Clear all filters
+                    </a>
+
+                {% else %}
+                    <h3 class="text-xs font-bold text-forest-950">
+                        Your livestock registry is empty
+                    </h3>
+
+                    <p class="mt-1 max-w-sm text-[10px] leading-5 text-ink-600">
+                        Registered cattle will appear here. Start by adding your first animals.
+                    </p>
+
+                    {% if can_register_livestock %}
+                        <button
+                            type="button"
+                            data-open-bulk-livestock
+                            class="mt-4 rounded-lg bg-forest-950 px-4 py-2.5 text-[10px] font-bold text-white transition hover:bg-forest-800"
+                        >
+                            Register cattle
+                        </button>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+
+        {# Pagination #}
+        {% if pagination.total_pages > 1 %}
+
+            <div class="flex flex-col justify-between gap-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+
+                <p class="text-[10px] text-ink-600">
+                    {{ pagination.total }} matching records
+                </p>
+
+                <div class="flex items-center gap-2">
+
+                    {% if pagination.page > 1 %}
+                        <a
+                            href="/livestock?q={{ filters.search|url_encode }}&sex={{ filters.sex|url_encode }}&status={{ filters.status|url_encode }}&lactation={{ filters.lactation_status|url_encode }}&page={{ pagination.page - 1 }}"
+                            class="rounded-lg border border-line px-3 py-2 text-[10px] font-semibold text-ink-700 transition hover:bg-cream-50"
+                        >
+                            Previous
+                        </a>
+                    {% endif %}
+
+                    <span class="px-2 text-[10px] font-semibold text-forest-950">
+                        {{ pagination.page }} / {{ pagination.total_pages }}
+                    </span>
+
+                    {% if pagination.page < pagination.total_pages %}
+                        <a
+                            href="/livestock?q={{ filters.search|url_encode }}&sex={{ filters.sex|url_encode }}&status={{ filters.status|url_encode }}&lactation={{ filters.lactation_status|url_encode }}&page={{ pagination.page + 1 }}"
+                            class="rounded-lg border border-line px-3 py-2 text-[10px] font-semibold text-ink-700 transition hover:bg-cream-50"
+                        >
+                            Next
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% if can_register_livestock %}
+    {% include 'components/user/modals/bulk-livestock.twig' %}
+{% endif %}
+
+{% if can_update_livestock %}
+    {% include 'components/user/modals/lactation-status.twig' %}
+{% endif %}
+
+{% endblock %}

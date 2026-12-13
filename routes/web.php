@@ -6,10 +6,12 @@ return function ($app): void {
     $registerAuthRoutes = require __DIR__ . '/auth.php';
     $registerDashboardRoutes = require __DIR__ . '/user/dashboard.php';
     $registerLivestockRoutes = require __DIR__ . '/user/livestock.php';
+    $registerMilkRoutes = require __DIR__ . '/user/milk.php';
 
     $registerPublicRoutes($app);
     $registerAuthRoutes($app);
     $registerDashboardRoutes($app);
     $registerLivestockRoutes($app);
+    $registerMilkRoutes($app);
 };
     

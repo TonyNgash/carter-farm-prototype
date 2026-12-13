@@ -75,33 +75,76 @@
 
             {% set nav_items = [
                 {label: 'Livestock', icon: 'cow'},
+                {label: 'Milk production', icon: 'milk'},
                 {label: 'Breeding', icon: 'breeding'},
                 {label: 'Health records', icon: 'health'},
-                {label: 'Milk production', icon: 'milk'},
                 {label: 'Feeding', icon: 'feeding'}
             ] %}
 
+            
             {% for item in nav_items %}
-                <div class="mb-1 flex items-center justify-between rounded-lg px-3 py-2.5 text-xs text-white/40">
-                    <span class="flex items-center gap-3">
-                        <span class="flex h-4 w-4 items-center justify-center text-sage-300/70">
-                            {% if item.icon == 'cow' %}
+
+                {% if item.label == 'Livestock' %}
+
+                    <a href="/livestock"
+                    class="mb-1 flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold transition
+                    {% if active_page == 'livestock' %}
+                        bg-sage-300 text-forest-950
+                    {% else %}
+                        text-white/65 hover:bg-white/5 hover:text-white
+                    {% endif %}">
+
+                        <span class="flex items-center gap-3">
+                            <span class="flex h-4 w-4 items-center justify-center text-current">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                                     <path d="M4 10c0-2 2-4 5-4h6c3 0 5 2 5 4v5c0 2-2 3-4 3H8c-2 0-4-1-4-3v-5Z"/>
                                     <path d="m4 10-2-2m18 2 2-2M8 18v3m8-3v3"/>
                                 </svg>
-                            {% else %}
-                                <span class="text-[11px]">•</span>
-                            {% endif %}
-                        </span>
-                        {{ item.label }}
-                    </span>
+                            </span>
 
-                    <span class="rounded bg-white/5 px-1.5 py-0.5 text-[8px] text-white/35">
-                        Soon
-                    </span>
-                </div>
+                            {{ item.label }}
+                        </span>
+
+                    </a>
+
+                {% elseif item.label == 'Milk production' %}
+
+                    <a href="/milk"
+                    class="mb-1 flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold transition
+                    {% if active_page == 'milk' %}
+                        bg-sage-300 text-forest-950
+                    {% else %}
+                        text-white/65 hover:bg-white/5 hover:text-white
+                    {% endif %}">
+                        <span class="flex items-center gap-3">
+                            <span class="flex h-4 w-4 items-center justify-center text-current">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M7 3h10l-1 5H8L7 3Z"/><path d="M8 8v12h8V8M8 13h8"/>
+                                </svg>
+                            </span>
+                            {{ item.label }}
+                        </span>
+                    </a>
+
+                {% else %}
+
+                    <div class="mb-1 flex items-center justify-between rounded-lg px-3 py-2.5 text-xs text-white/40">
+                        <span class="flex items-center gap-3">
+                            <span class="flex h-4 w-4 items-center justify-center text-sage-300/70">
+                                <span class="text-[11px]">•</span>
+                            </span>
+                            {{ item.label }}
+                        </span>
+
+                        <span class="rounded bg-white/5 px-1.5 py-0.5 text-[8px] text-white/35">
+                            Soon
+                        </span>
+                    </div>
+
+                {% endif %}
+
             {% endfor %}
+
 
         </div>
 
